@@ -1,0 +1,7 @@
+#!/usr/bin/env bpftrace
+// Event-driven kernel view (Linux, root): sudo bpftrace io_events.bt
+tracepoint:syscalls:sys_exit_read  /args->ret > 0/ { @read_bytes[comm] = sum(args->ret); }
+tracepoint:syscalls:sys_exit_write /args->ret > 0/ { @write_bytes[comm] = sum(args->ret); }
+tracepoint:sched:sched_process_exec { @execs[comm] = count(); }
+interval:s:5 { print(@read_bytes); print(@write_bytes); print(@execs);
+               clear(@read_bytes); clear(@write_bytes); clear(@execs); }
